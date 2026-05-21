@@ -1,0 +1,24 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: rpa_ops_db
+    environment:
+      POSTGRES_DB: rpa_ops
+      POSTGRES_USER: rpa_user
+      POSTGRES_PASSWORD: rpa_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./scripts/sql/seed_data.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rpa_user -d rpa_ops"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata:
